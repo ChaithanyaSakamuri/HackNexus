@@ -8,6 +8,8 @@ const errorHandler = require('./middleware/errorHandler');
 const { sendSuccess } = require('./utils/response');
 const authRoutes = require('./routes/auth.routes');
 const hackathonRoutes = require('./routes/hackathon.routes');
+const registrationRoutes = require('./routes/registration.routes');
+const teamRoutes = require('./routes/team.routes');
 
 const app = express();
 
@@ -54,6 +56,8 @@ app.get('/api/health', (req, res) => {
 // Routes Mount
 app.use('/api/auth', authRoutes);
 app.use('/api/hackathons', hackathonRoutes);
+app.use('/api/registrations', registrationRoutes);
+app.use('/api/teams', teamRoutes);
 
 // 8. Handle Undefined Routes (404)
 app.all('/*splat', (req, res, next) => {
