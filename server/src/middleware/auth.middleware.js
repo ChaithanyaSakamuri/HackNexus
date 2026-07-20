@@ -53,6 +53,33 @@ const protect = async (req, res, next) => {
 };
 
 /**
+ * Middleware: Soft protects routes, loading req.user if a session exists without rejecting guest requests.
+ */
+const optionalProtect = async (req, res, next) => {
+  try {
+    let token = '';
+
+    if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (token) {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const currentUser = await User.findById(decoded.id);
+      if (currentUser && !currentUser.isBlocked) {
+        req.user = currentUser;
+      }
+    }
+    next();
+  } catch (error) {
+    // Fail silently to permit guest views
+    next();
+  }
+};
+
+/**
  * Middleware Creator: Restricts route access to specific roles.
  * @param {...string} roles - List of allowed roles, e.g. 'admin', 'organizer'
  */
@@ -72,5 +99,6 @@ const restrictTo = (...roles) => {
 
 module.exports = {
   protect,
+  optionalProtect,
   restrictTo
 };
