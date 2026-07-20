@@ -6,6 +6,7 @@ const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 const errorHandler = require('./middleware/errorHandler');
 const { sendSuccess } = require('./utils/response');
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 
@@ -48,6 +49,9 @@ app.get('/api/health', (req, res) => {
     env: process.env.NODE_ENV
   });
 });
+
+// Routes Mount
+app.use('/api/auth', authRoutes);
 
 // 8. Handle Undefined Routes (404)
 app.all('/*splat', (req, res, next) => {
