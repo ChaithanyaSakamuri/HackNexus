@@ -2,6 +2,7 @@ const dotenv = require('dotenv');
 // Load environment variables before running other modules
 dotenv.config();
 
+// Re-establish DB connection pool
 const app = require('./app');
 const connectDB = require('./config/db');
 
