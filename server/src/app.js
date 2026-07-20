@@ -10,6 +10,7 @@ const authRoutes = require('./routes/auth.routes');
 const hackathonRoutes = require('./routes/hackathon.routes');
 const registrationRoutes = require('./routes/registration.routes');
 const teamRoutes = require('./routes/team.routes');
+const submissionRoutes = require('./routes/submission.routes');
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/hackathons', hackathonRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/teams', teamRoutes);
+app.use('/api/submissions', submissionRoutes);
 
 // 8. Handle Undefined Routes (404)
 app.all('/*splat', (req, res, next) => {
