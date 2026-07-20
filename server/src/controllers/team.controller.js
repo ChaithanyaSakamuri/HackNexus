@@ -5,6 +5,8 @@ const Registration = require('../models/registration.model');
 const Hackathon = require('../models/hackathon.model');
 const User = require('../models/user.model');
 const { sendSuccess, sendError } = require('../utils/response');
+const sendEmail = require('../utils/email');
+const Notification = require('../models/notification.model');
 
 /**
  * Helper: Verifies that registration deadline has not passed.
@@ -158,6 +160,22 @@ const inviteMember = async (req, res, next) => {
     console.log(`Invitee: ${email}`);
     console.log(`Accept URL: ${inviteUrl}`);
     console.log('-------------------------------\n');
+
+    // 10. Write in-app notification for invitee
+    if (invitee) {
+      await Notification.create({
+        userId: invitee._id,
+        title: 'New Team Invitation',
+        message: `You have been invited by ${req.user.name} to join the team "${team.name}" for the hackathon "${hackathon.title}".`
+      });
+    }
+
+    // 11. Dispatch Email Alert
+    await sendEmail({
+      to: email,
+      subject: `Team Invitation: Join "${team.name}" on HackNexus`,
+      text: `Hi there!\n\nYou have been invited by ${req.user.name} to join the team "${team.name}" for "${hackathon.title}" on HackNexus.\n\nAccept your invitation directly from your dashboard or join by clicking this link:\n${req.protocol}://${req.get('host')}/api/teams/invitations/accept?token=${rawToken}\n\nBest regards,\nHackNexus Team`
+    });
 
     return sendSuccess(res, `Invitation sent to ${email} successfully`, { invitation });
   } catch (error) {

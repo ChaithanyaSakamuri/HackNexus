@@ -1,6 +1,9 @@
 const Registration = require('../models/registration.model');
 const Hackathon = require('../models/hackathon.model');
+const User = require('../models/user.model');
 const { sendSuccess, sendError } = require('../utils/response');
+const sendEmail = require('../utils/email');
+const Notification = require('../models/notification.model');
 
 /**
  * @desc    Register individually for a hackathon
@@ -159,6 +162,26 @@ const updateRegistrationStatus = async (req, res, next) => {
     registration.status = status;
     registration.rejectionReason = status === 'Rejected' ? rejectionReason : '';
     await registration.save();
+
+    // Send notifications to the applicant
+    const applicant = await User.findById(registration.userId);
+    if (applicant) {
+      await Notification.create({
+        userId: applicant._id,
+        title: `Registration ${status}`,
+        message: status === 'Approved'
+          ? `Congratulations! Your registration for "${hackathon.title}" has been approved. You can now form or join a team.`
+          : `Your registration for "${hackathon.title}" was declined. Reason: ${rejectionReason}`
+      });
+
+      await sendEmail({
+        to: applicant.email,
+        subject: `HackNexus: Registration Status Update for "${hackathon.title}"`,
+        text: status === 'Approved'
+          ? `Hi ${applicant.name},\n\nWe are pleased to inform you that your registration for the hackathon "${hackathon.title}" has been Approved!\n\nYou can now log in to HackNexus, create a team, or join an existing team workspace.\n\nBest regards,\nHackNexus Team`
+          : `Hi ${applicant.name},\n\nYour registration for the hackathon "${hackathon.title}" was reviewed. Unfortunately, it was declined.\n\nReason: ${rejectionReason}\n\nBest regards,\nHackNexus Team`
+      });
+    }
 
     return sendSuccess(res, `Registration status updated to ${status} successfully`, { registration });
   } catch (error) {

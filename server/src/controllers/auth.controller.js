@@ -232,11 +232,62 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Toggle hackathon bookmark
+ * @route   POST /api/auth/bookmarks/:hackathonId
+ * @access  Private (Participant)
+ */
+const toggleBookmark = async (req, res, next) => {
+  try {
+    const { hackathonId } = req.params;
+    const user = await User.findById(req.user._id);
+    
+    if (!user) {
+      return sendError(res, 'User not found', [], 404);
+    }
+
+    const isBookmarked = user.bookmarks.includes(hackathonId);
+
+    if (isBookmarked) {
+      user.bookmarks = user.bookmarks.filter((id) => id.toString() !== hackathonId);
+    } else {
+      user.bookmarks.push(hackathonId);
+    }
+
+    await user.save();
+    return sendSuccess(res, isBookmarked ? 'Bookmark removed' : 'Bookmark added', { bookmarks: user.bookmarks });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Get user's bookmarked hackathons
+ * @route   GET /api/auth/bookmarks
+ * @access  Private (Participant)
+ */
+const getBookmarks = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .populate('bookmarks', 'title slug theme status startDate endDate');
+    
+    if (!user) {
+      return sendError(res, 'User not found', [], 404);
+    }
+
+    return sendSuccess(res, 'Bookmarks retrieved successfully', { bookmarks: user.bookmarks });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   signup,
   login,
   logout,
   getMe,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  toggleBookmark,
+  getBookmarks
 };

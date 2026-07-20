@@ -170,9 +170,67 @@ const getHackathonSubmissions = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Get public gallery of completed project submissions sorted by ranking score
+ * @route   GET /api/submissions/public/gallery
+ * @access  Public
+ */
+const getPublicGallery = async (req, res, next) => {
+  try {
+    // 1. Find all hackathons that have completed status OR have publishedResultStatus = true
+    const hackathons = await Hackathon.find({
+      $or: [
+        { status: 'Completed' },
+        { publishedResultStatus: true }
+      ]
+    }).select('_id title theme');
+
+    const hackathonIds = hackathons.map((h) => h._id);
+
+    // 2. Fetch submissions for these hackathons
+    const submissions = await Submission.find({ hackathonId: { $in: hackathonIds } })
+      .populate('hackathonId', 'title theme')
+      .populate('teamId', 'name');
+
+    const galleryData = [];
+
+    // 3. Populate average scores per submission
+    for (const sub of submissions) {
+      const evals = await Evaluation.find({ submissionId: sub._id });
+      let averageScore = 0;
+      if (evals.length > 0) {
+        const total = evals.reduce((sum, ev) => sum + ev.totalScore, 0);
+        averageScore = total / evals.length;
+      }
+
+      galleryData.push({
+        _id: sub._id,
+        projectTitle: sub.projectTitle,
+        projectDescription: sub.projectDescription,
+        githubLink: sub.githubLink,
+        demoVideoLink: sub.demoVideoLink,
+        liveDemoLink: sub.liveDemoLink,
+        fileAttachment: sub.fileAttachment,
+        submittedAt: sub.submittedAt,
+        hackathon: sub.hackathonId,
+        teamName: sub.teamId ? sub.teamId.name : 'Individual/Disbanded',
+        averageScore: parseFloat(averageScore.toFixed(2))
+      });
+    }
+
+    // 4. Sort projects by average score descending
+    galleryData.sort((a, b) => b.averageScore - a.averageScore);
+
+    return sendSuccess(res, 'Public project gallery retrieved successfully', { gallery: galleryData });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createSubmission,
   getMyTeamSubmission,
   getSubmissionById,
-  getHackathonSubmissions
+  getHackathonSubmissions,
+  getPublicGallery
 };

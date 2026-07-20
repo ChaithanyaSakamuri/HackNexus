@@ -3,13 +3,17 @@ const {
   createSubmission,
   getMyTeamSubmission,
   getSubmissionById,
-  getHackathonSubmissions
+  getHackathonSubmissions,
+  getPublicGallery
 } = require('../controllers/submission.controller');
 const { validateSubmission } = require('../validators/submission.validator');
 const { protect, restrictTo } = require('../middleware/auth.middleware');
 const upload = require('../middleware/upload.middleware');
 
 const router = express.Router();
+
+// Public Gallery Endpoint (no session lock)
+router.get('/public/gallery', getPublicGallery);
 
 // All routes require authentication
 router.use(protect);
