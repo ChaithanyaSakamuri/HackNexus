@@ -60,7 +60,7 @@ const signup = async (req, res, next) => {
       role
     });
 
-    return sendTokenResponse(user, 219, res, 'Account created successfully');
+    return sendTokenResponse(user, 201, res, 'Account created successfully');
   } catch (error) {
     next(error);
   }
@@ -281,6 +281,62 @@ const getBookmarks = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Update user profile
+ * @route   PUT /api/auth/profile
+ * @access  Private
+ */
+const updateProfile = async (req, res, next) => {
+  try {
+    const { name, profilePicture } = req.body;
+    const userId = req.user._id;
+
+    if (name && (name.length < 2 || name.length > 50)) {
+      return sendError(res, 'Name must be between 2 and 50 characters', [], 400);
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { name, profilePicture },
+      { new: true, runValidators: true }
+    );
+
+    return sendSuccess(res, 'Profile updated successfully', { user: updatedUser });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Update user password
+ * @route   PUT /api/auth/password
+ * @access  Private
+ */
+const updatePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const userId = req.user._id;
+
+    if (!currentPassword || !newPassword) {
+      return sendError(res, 'Please provide both current and new passwords', [], 400);
+    }
+
+    const user = await User.findById(userId).select('+password');
+    
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      return sendError(res, 'Incorrect current password', [], 401);
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    return sendTokenResponse(user, 200, res, 'Password updated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   signup,
   login,
@@ -289,5 +345,7 @@ module.exports = {
   forgotPassword,
   resetPassword,
   toggleBookmark,
-  getBookmarks
+  getBookmarks,
+  updateProfile,
+  updatePassword
 };

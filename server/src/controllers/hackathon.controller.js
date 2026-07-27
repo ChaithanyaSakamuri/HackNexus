@@ -1,4 +1,5 @@
 const Hackathon = require('../models/hackathon.model');
+const User = require('../models/user.model');
 const { sendSuccess, sendError } = require('../utils/response');
 
 /**
@@ -195,10 +196,113 @@ const deleteHackathon = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Assign judges to a hackathon
+ * @route   PUT /api/hackathons/:id/judges
+ * @access  Private (Organizer, Admin)
+ */
+const assignJudges = async (req, res, next) => {
+  try {
+    const { judgeIds } = req.body;
+    
+    if (!judgeIds || !Array.isArray(judgeIds)) {
+      return sendError(res, 'Please provide an array of judgeIds', [], 400);
+    }
+
+    const hackathon = await Hackathon.findById(req.params.id);
+    if (!hackathon) {
+      return sendError(res, 'Hackathon not found', [], 404);
+    }
+
+    const isOwner = hackathon.organizer.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return sendError(res, 'You are not authorized to assign judges to this hackathon', [], 403);
+    }
+
+    // Validate all IDs are users with role='judge'
+    const judges = await User.find({ _id: { $in: judgeIds }, role: 'judge' });
+    if (judges.length !== judgeIds.length) {
+      return sendError(res, 'One or more users provided are not valid judges', [], 400);
+    }
+
+    hackathon.assignedJudges = judgeIds;
+    await hackathon.save();
+
+    return sendSuccess(res, 'Judges assigned successfully', { hackathon });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Update hackathon status
+ * @route   PATCH /api/hackathons/:id/status
+ * @access  Private (Organizer, Admin)
+ */
+const updateHackathonStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    
+    const allowedStatuses = ['Registration Open', 'Registration Closed', 'Ongoing', 'Judging', 'Completed', 'Cancelled', 'Draft'];
+    if (!allowedStatuses.includes(status)) {
+      return sendError(res, 'Invalid status provided', [], 400);
+    }
+
+    const hackathon = await Hackathon.findById(req.params.id);
+    if (!hackathon) {
+      return sendError(res, 'Hackathon not found', [], 404);
+    }
+
+    const isOwner = hackathon.organizer.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return sendError(res, 'You are not authorized to update this hackathon status', [], 403);
+    }
+
+    hackathon.status = status;
+    await hackathon.save();
+
+    return sendSuccess(res, 'Hackathon status updated successfully', { hackathon });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Toggle publish results status
+ * @route   PATCH /api/hackathons/:id/publish-results
+ * @access  Private (Organizer, Admin)
+ */
+const publishResults = async (req, res, next) => {
+  try {
+    const hackathon = await Hackathon.findById(req.params.id);
+    if (!hackathon) {
+      return sendError(res, 'Hackathon not found', [], 404);
+    }
+
+    const isOwner = hackathon.organizer.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return sendError(res, 'You are not authorized to publish results for this hackathon', [], 403);
+    }
+
+    hackathon.publishedResultStatus = !hackathon.publishedResultStatus;
+    await hackathon.save();
+
+    return sendSuccess(res, 'Hackathon results visibility toggled', { hackathon });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createHackathon,
   getHackathons,
   getHackathonBySlug,
   updateHackathon,
-  deleteHackathon
+  deleteHackathon,
+  assignJudges,
+  updateHackathonStatus,
+  publishResults
 };

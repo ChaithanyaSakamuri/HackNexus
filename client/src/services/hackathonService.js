@@ -43,6 +43,32 @@ const hackathonService = {
    */
   deleteHackathon: async (id) => {
     return await axiosClient.delete(`/hackathons/${id}`);
+  },
+
+  /**
+   * Assigns judges to a hackathon
+   * @param {string} id 
+   * @param {Array<string>} judgeIds 
+   */
+  assignJudges: async (id, judgeIds) => {
+    return await axiosClient.put(`/hackathons/${id}/judges`, { judgeIds });
+  },
+
+  /**
+   * Updates hackathon status
+   * @param {string} id 
+   * @param {string} status 
+   */
+  updateStatus: async (id, status) => {
+    return await axiosClient.patch(`/hackathons/${id}/status`, { status });
+  },
+
+  /**
+   * Publishes hackathon results
+   * @param {string} id 
+   */
+  publishResults: async (id) => {
+    return await axiosClient.patch(`/hackathons/${id}/publish-results`);
   }
 };
 

@@ -38,6 +38,19 @@ const submissionService = {
    */
   getHackathonSubmissions: async (hackathonId) => {
     return await axiosClient.get(`/submissions/hackathon/${hackathonId}`);
+  },
+
+  /**
+   * Update an existing submission
+   * @param {string} id 
+   * @param {FormData} formData 
+   */
+  updateSubmission: async (id, formData) => {
+    return await axiosClient.put(`/submissions/${id}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
   }
 };
 

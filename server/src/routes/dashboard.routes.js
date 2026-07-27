@@ -3,13 +3,17 @@ const {
   getAdminDashboard,
   getOrganizerDashboard,
   getParticipantDashboard,
-  getJudgeDashboard
+  getJudgeDashboard,
+  getPublicStats
 } = require('../controllers/dashboard.controller');
 const { protect, restrictTo } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
-// All routes require authentication
+// Public route
+router.get('/public-stats', getPublicStats);
+
+// All other dashboard routes require authentication
 router.use(protect);
 
 router.get('/admin', restrictTo('admin'), getAdminDashboard);

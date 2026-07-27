@@ -78,7 +78,7 @@ const hackathonSchema = new mongoose.Schema(
     },
     bannerImage: {
       type: String,
-      default: 'default-banner.png'
+      default: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format&fit=crop'
     },
     prizePool: {
       type: Number,

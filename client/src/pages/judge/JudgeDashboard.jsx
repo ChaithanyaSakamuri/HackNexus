@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import dashboardService from '../../services/dashboardService';
 
 const JudgeDashboard = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -150,6 +152,7 @@ const JudgeDashboard = () => {
                   <div className="flex justify-end pt-2">
                     <button 
                       disabled={h.status !== 'Judging'}
+                      onClick={() => navigate(`/judge/hackathons/${h._id}/evaluate`)}
                       className="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-800 text-white disabled:text-slate-500 px-4 py-2 rounded-lg transition duration-200 cursor-pointer disabled:cursor-not-allowed"
                     >
                       {h.status === 'Judging' ? 'Start Reviewing →' : 'Judging Closed'}

@@ -82,6 +82,7 @@ app.use('/api/evaluations', evaluationRoutes);
 app.use('/api/dashboards', dashboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/users', require('./routes/user.routes'));
 
 // 8. Handle Undefined Routes (404)
 app.all('/*splat', (req, res, next) => {

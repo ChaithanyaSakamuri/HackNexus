@@ -21,6 +21,7 @@ const hackathonValidationSchema = z.object({
   endDate: z.coerce.date({ message: 'End date must be a valid date' }),
   registrationDeadline: z.coerce.date({ message: 'Registration deadline must be a valid date' }),
   submissionDeadline: z.coerce.date({ message: 'Submission deadline must be a valid date' }),
+  bannerImage: z.string().trim().optional(),
   prizePool: z.number().nonnegative({ message: 'Prize pool must be a non-negative number' }),
   minTeamSize: z.number().int().min(1, { message: 'Minimum team size must be at least 1' }).default(1),
   maxTeamSize: z.number().int().min(1, { message: 'Maximum team size must be at least 1' }).default(4),

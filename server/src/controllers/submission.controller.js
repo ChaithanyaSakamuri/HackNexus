@@ -2,6 +2,7 @@ const Submission = require('../models/submission.model');
 const Team = require('../models/team.model');
 const Hackathon = require('../models/hackathon.model');
 const { sendSuccess, sendError } = require('../utils/response');
+const Evaluation = require('../models/evaluation.model');
 
 /**
  * @desc    Submit a project on behalf of the participant's team
@@ -227,10 +228,67 @@ const getPublicGallery = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Update a project submission
+ * @route   PUT /api/submissions/:id
+ * @access  Private (Participant)
+ */
+const updateSubmission = async (req, res, next) => {
+  try {
+    const { projectTitle, projectDescription, githubLink, demoVideoLink, liveDemoLink } = req.body;
+    const userId = req.user._id;
+    const submissionId = req.params.id;
+
+    const submission = await Submission.findById(submissionId).populate('teamId');
+    if (!submission) {
+      return sendError(res, 'Submission not found', [], 404);
+    }
+
+    // Check if evaluator has already evaluated
+    if (submission.status === 'Evaluated') {
+      return sendError(res, 'Cannot update submission after it has been evaluated', [], 400);
+    }
+
+    // Ownership check: must be team leader or the one who submitted
+    const isLeader = submission.teamId && submission.teamId.leader.toString() === userId.toString();
+    const isSubmitter = submission.submittedBy.toString() === userId.toString();
+    
+    if (!isLeader && !isSubmitter) {
+      return sendError(res, 'Only the team leader or the original submitter can update the submission', [], 403);
+    }
+
+    const hackathon = await Hackathon.findById(submission.hackathonId);
+    if (!hackathon) {
+      return sendError(res, 'Hackathon not found', [], 404);
+    }
+
+    if (new Date() > new Date(hackathon.submissionDeadline)) {
+      return sendError(res, 'Cannot update submission: the deadline for this hackathon has passed', [], 400);
+    }
+
+    if (projectTitle) submission.projectTitle = projectTitle;
+    if (projectDescription) submission.projectDescription = projectDescription;
+    if (githubLink) submission.githubLink = githubLink;
+    if (demoVideoLink !== undefined) submission.demoVideoLink = demoVideoLink;
+    if (liveDemoLink !== undefined) submission.liveDemoLink = liveDemoLink;
+    
+    if (req.file) {
+      submission.fileAttachment = req.file.filename;
+    }
+
+    await submission.save();
+
+    return sendSuccess(res, 'Submission updated successfully', { submission });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createSubmission,
   getMyTeamSubmission,
   getSubmissionById,
   getHackathonSubmissions,
-  getPublicGallery
+  getPublicGallery,
+  updateSubmission
 };

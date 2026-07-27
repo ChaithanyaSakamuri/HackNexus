@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import dashboardService from '../../services/dashboardService';
 import teamService from '../../services/teamService';
 
 const ParticipantDashboard = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -210,6 +212,21 @@ const ParticipantDashboard = () => {
                         <p className="text-slate-500 text-[10px] mt-0.5">Submitted: {new Date(t.submission.submittedAt).toLocaleDateString()}</p>
                       </div>
                     )}
+
+                    <div className="flex gap-2 pt-2 text-xs border-t border-slate-850">
+                      <button 
+                        onClick={() => navigate(`/participant/hackathons/${t.hackathon?._id}/team`)}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"
+                      >
+                        Manage Team
+                      </button>
+                      <button 
+                        onClick={() => navigate(`/participant/hackathons/${t.hackathon?._id}/submit`)}
+                        className="bg-slate-850 hover:bg-slate-850 text-slate-200 hover:text-white font-semibold px-3 py-1.5 rounded-lg border border-slate-750 transition cursor-pointer"
+                      >
+                        {t.submission ? 'View/Edit Submission' : 'Submit Project'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -236,7 +253,7 @@ const ParticipantDashboard = () => {
                         Start: {new Date(reg.hackathonId?.startDate).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right flex flex-col items-end gap-2">
                       <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${
                         reg.status === 'Approved' ? 'bg-emerald-950/80 text-emerald-400 border-emerald-900/50' :
                         reg.status === 'Rejected' ? 'bg-red-950/80 text-red-400 border-red-900/50' :
@@ -244,6 +261,14 @@ const ParticipantDashboard = () => {
                       }`}>
                         {reg.status}
                       </span>
+                      {reg.status === 'Approved' && !teams?.some(t => t.hackathon?._id === reg.hackathonId?._id) && (
+                        <button 
+                          onClick={() => navigate(`/participant/hackathons/${reg.hackathonId?._id}/team`)}
+                          className="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1 rounded transition cursor-pointer"
+                        >
+                          Join/Form Team
+                        </button>
+                      )}
                       {reg.status === 'Rejected' && reg.rejectionReason && (
                         <p className="text-[10px] text-red-400 mt-1 max-w-[150px] truncate" title={reg.rejectionReason}>
                           Reason: {reg.rejectionReason}

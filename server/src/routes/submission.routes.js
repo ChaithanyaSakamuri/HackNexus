@@ -4,7 +4,8 @@ const {
   getMyTeamSubmission,
   getSubmissionById,
   getHackathonSubmissions,
-  getPublicGallery
+  getPublicGallery,
+  updateSubmission
 } = require('../controllers/submission.controller');
 const { validateSubmission } = require('../validators/submission.validator');
 const { protect, restrictTo } = require('../middleware/auth.middleware');
@@ -34,6 +35,7 @@ router.post(
 
 // Participant routes
 router.get('/my-team/:hackathonId', restrictTo('participant'), getMyTeamSubmission);
+router.put('/:id', restrictTo('participant'), upload.single('file'), updateSubmission);
 
 // Public/Judge/Organizer detail route
 router.get('/:id', getSubmissionById);

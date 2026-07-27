@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import dashboardService from '../../services/dashboardService';
 
 const OrganizerDashboard = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -88,7 +90,10 @@ const OrganizerDashboard = () => {
             <h2 className="text-lg font-bold text-cyan-300">Welcome Back, {user?.name}!</h2>
             <p className="text-slate-400 text-sm mt-1">Monitor registrations and assign score weights to judges below.</p>
           </div>
-          <button className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition duration-200 cursor-pointer">
+          <button 
+            onClick={() => navigate('/organizer/hackathons/new')}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition duration-200 cursor-pointer"
+          >
             + Create Hackathon
           </button>
         </div>
@@ -158,12 +163,25 @@ const OrganizerDashboard = () => {
                         </span>
                       </td>
                       <td className="py-4 text-right space-x-2 text-xs">
-                        <button className="text-indigo-400 hover:text-indigo-300 font-medium hover:underline cursor-pointer">
+                        <button 
+                          onClick={() => navigate(`/organizer/hackathons/${h.slug}/edit`)}
+                          className="text-indigo-400 hover:text-indigo-300 font-medium hover:underline cursor-pointer"
+                        >
                           Edit
                         </button>
                         <span className="text-slate-700">|</span>
-                        <button className="text-cyan-400 hover:text-cyan-300 font-medium hover:underline cursor-pointer">
-                          View Standings
+                        <button 
+                          onClick={() => navigate(`/organizer/hackathons/${h._id}/registrations`)}
+                          className="text-amber-400 hover:text-amber-300 font-medium hover:underline cursor-pointer"
+                        >
+                          Registrations
+                        </button>
+                        <span className="text-slate-700">|</span>
+                        <button 
+                          onClick={() => navigate(`/hackathons/${h._id}/leaderboard`)}
+                          className="text-cyan-400 hover:text-cyan-300 font-medium hover:underline cursor-pointer"
+                        >
+                          Standings
                         </button>
                       </td>
                     </tr>

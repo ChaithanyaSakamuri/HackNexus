@@ -4,7 +4,10 @@ const {
   getHackathons,
   getHackathonBySlug,
   updateHackathon,
-  deleteHackathon
+  deleteHackathon,
+  assignJudges,
+  updateHackathonStatus,
+  publishResults
 } = require('../controllers/hackathon.controller');
 const { validateHackathon } = require('../validators/hackathon.validator');
 const { protect, optionalProtect, restrictTo } = require('../middleware/auth.middleware');
@@ -19,5 +22,8 @@ router.get('/:slug', optionalProtect, getHackathonBySlug);
 router.post('/', protect, restrictTo('organizer', 'admin'), validateHackathon, createHackathon);
 router.put('/:id', protect, restrictTo('organizer', 'admin'), validateHackathon, updateHackathon);
 router.delete('/:id', protect, restrictTo('organizer', 'admin'), deleteHackathon);
+router.put('/:id/judges', protect, restrictTo('organizer', 'admin'), assignJudges);
+router.patch('/:id/status', protect, restrictTo('organizer', 'admin'), updateHackathonStatus);
+router.patch('/:id/publish-results', protect, restrictTo('organizer', 'admin'), publishResults);
 
 module.exports = router;

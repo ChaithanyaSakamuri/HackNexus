@@ -7,7 +7,9 @@ const {
   forgotPassword,
   resetPassword,
   toggleBookmark,
-  getBookmarks
+  getBookmarks,
+  updateProfile,
+  updatePassword
 } = require('../controllers/auth.controller');
 const {
   validateSignup,
@@ -30,5 +32,7 @@ router.post('/reset-password', validateResetPassword, resetPassword);
 router.get('/me', protect, getMe);
 router.post('/bookmarks/:hackathonId', protect, toggleBookmark);
 router.get('/bookmarks', protect, getBookmarks);
+router.put('/profile', protect, updateProfile);
+router.put('/password', protect, updatePassword);
 
 module.exports = router;

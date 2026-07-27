@@ -242,9 +242,48 @@ const getJudgeDashboard = async (req, res, next) => {
   }
 };
 
+/**
+ * @desc    Get Public stats
+ * @route   GET /api/dashboards/public-stats
+ * @access  Public
+ */
+const getPublicStats = async (req, res, next) => {
+  try {
+    const totalHackathons = await Hackathon.countDocuments({ status: { $ne: 'Draft' } });
+    const totalParticipants = await User.countDocuments({ role: 'participant' });
+    const totalSubmissions = await Submission.countDocuments();
+    const totalTeams = await Team.countDocuments();
+
+    const featuredHackathons = await Hackathon.find({ featuredStatus: true, status: { $ne: 'Draft' } })
+      .select('title slug theme status startDate endDate banner shortDescription')
+      .limit(3);
+
+    const upcomingHackathons = await Hackathon.find({ 
+      startDate: { $gt: new Date() },
+      status: 'Registration Open'
+    })
+      .select('title slug theme status startDate endDate banner shortDescription')
+      .limit(4);
+
+    return sendSuccess(res, 'Public stats retrieved successfully', {
+      stats: {
+        totalHackathons,
+        totalParticipants,
+        totalSubmissions,
+        totalTeams
+      },
+      featuredHackathons,
+      upcomingHackathons
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAdminDashboard,
   getOrganizerDashboard,
   getParticipantDashboard,
-  getJudgeDashboard
+  getJudgeDashboard,
+  getPublicStats
 };
